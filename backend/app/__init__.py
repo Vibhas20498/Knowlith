@@ -1,0 +1,1 @@
+"""Knowlith backend application package."""
