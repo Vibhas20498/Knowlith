@@ -26,6 +26,7 @@ class Settings:
     app_env: str = os.getenv("APP_ENV", "development")
     app_version: str = os.getenv("APP_VERSION", "0.1.0")
     api_v1_prefix: str = os.getenv("API_V1_PREFIX", "/api/v1")
+    max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "20"))
     cors_origins: list[str] = field(
         default_factory=lambda: _parse_cors_origins(
             os.getenv(
@@ -34,6 +35,11 @@ class Settings:
             )
         )
     )
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        """Maximum allowed upload size in bytes."""
+        return self.max_upload_size_mb * 1024 * 1024
 
 
 @lru_cache

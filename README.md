@@ -23,9 +23,11 @@ Knowlith is a modular research intelligence platform designed to help users inge
 
 ## Technology Stack
 
-### Current Foundation
+### Current Foundation & Phase 2
 - **Frontend:** React, Vite, JavaScript, Tailwind CSS
-- **Backend:** Python, FastAPI, Uvicorn, python-dotenv
+- **Backend:** Python, FastAPI, Uvicorn, python-dotenv, python-multipart
+- **PDF Processing:** PyMuPDF (`pymupdf`)
+- **Testing:** pytest, httpx
 
 ### Planned Integrations (Later Phases)
 - **PDF Processing:** PyMuPDF
@@ -131,6 +133,24 @@ npm run dev
 ```
 
 The frontend will be available at `http://localhost:5173`.
+
+---
+
+### 3. Running Backend Tests
+
+```powershell
+cd backend
+.\venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+---
+
+## API Endpoints
+
+- `GET /health` and `GET /api/v1/health` — service health check
+- `POST /api/v1/documents/upload` — upload a PDF (`multipart/form-data`), validate file size/signature/encryption, and extract document metadata + page-numbered text
 
 ---
 
