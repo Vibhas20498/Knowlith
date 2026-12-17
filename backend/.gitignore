@@ -11,3 +11,15 @@ __pycache__/
 # Local environment secrets
 .env
 .env.local
+
+# Local Qdrant & temporary database storage
+data/
+qdrant_storage/
+*.db
+*.sqlite
+*.sqlite3
+
+# SQLite WAL / journal artifacts (Phase 6 BM25 FTS5)
+*.db-wal
+*.db-shm
+*.db-journal

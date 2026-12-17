@@ -22,8 +22,21 @@ dist-ssr/
 *.log
 npm-debug.log*
 
+# Local Qdrant & temporary database storage
+data/
+**/data/qdrant/
+qdrant_storage/
+*.db
+*.sqlite
+*.sqlite3
+
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# SQLite WAL / journal artifacts (Phase 6 BM25 FTS5)
+*.db-wal
+*.db-shm
+*.db-journal

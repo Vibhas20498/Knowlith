@@ -1,11 +1,37 @@
 """FastAPI application entry point for Knowlith."""
 
+import os
+
+# Keep OpenBLAS/OMP/MKL thread buffers compact on Windows systems with tight virtual commit space.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import api_router
 from app.api.routes.health import router as health_router
+from app.api.v1.dependencies import (
+    shutdown_bm25_lexical_store,
+    shutdown_cross_encoder_reranker,
+    shutdown_embedding_model_manager,
+    shutdown_qdrant_client_manager,
+)
 from app.core.config import get_settings
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Manage startup and graceful shutdown of shared application resources."""
+    yield
+    shutdown_bm25_lexical_store()
+    shutdown_qdrant_client_manager()
+    shutdown_cross_encoder_reranker()
+    shutdown_embedding_model_manager()
 
 
 def create_app() -> FastAPI:
@@ -16,6 +42,7 @@ def create_app() -> FastAPI:
         title=f"{settings.app_name} API",
         description=settings.app_tagline,
         version=settings.app_version,
+        lifespan=lifespan,
     )
 
     application.add_middleware(

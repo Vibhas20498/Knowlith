@@ -1,19 +1,10 @@
 import { useRef, useState } from "react";
+import Badge from "./ui/Badge";
+import Button from "./ui/Button";
+import { UploadCloudIcon } from "./ui/Icons";
+import { formatFileSize } from "../utils/formatters";
 
 const MAX_FILE_SIZE_MB = 20;
-
-export function formatFileSize(bytes) {
-  if (typeof bytes !== "number" || Number.isNaN(bytes) || bytes < 0) {
-    return "0 B";
-  }
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 export default function PdfDropzone({
   selectedFile,
@@ -23,6 +14,7 @@ export default function PdfDropzone({
   isUploading,
   uploadProgress,
   stageLabel,
+  compact = false,
 }) {
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -61,7 +53,7 @@ export default function PdfDropzone({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div className="rounded-2xl border border-[#E5DFD3] bg-white p-5 shadow-[var(--kw-shadow-sm)] sm:p-6">
       <div
         role="button"
         tabIndex={0}
@@ -75,11 +67,13 @@ export default function PdfDropzone({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-12 text-center transition ${
+        className={`group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition duration-200 ${
+          compact ? "py-8" : "py-11"
+        } ${
           isDragging
-            ? "border-indigo-500 bg-indigo-50/70"
-            : "border-slate-300 bg-slate-50/70 hover:border-slate-400 hover:bg-slate-50"
-        } ${isUploading ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
+            ? "border-[#632BFF] bg-[#EFE9FF]/70 scale-[1.005]"
+            : "border-[#D2C9B8] bg-[#FAF8F4] hover:border-[#632BFF]/55 hover:bg-[#EFE9FF]/25"
+        } ${isUploading ? "cursor-not-allowed opacity-75" : "cursor-pointer"}`}
       >
         <input
           ref={inputRef}
@@ -91,81 +85,79 @@ export default function PdfDropzone({
           aria-label="Select PDF file"
         />
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-indigo-600 shadow-xs">
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
-            />
-          </svg>
+        <div
+          className={`flex h-12 w-12 items-center justify-center rounded-2xl border transition duration-200 ${
+            isDragging
+              ? "border-[#632BFF] bg-[#632BFF] text-white"
+              : "border-[#E5DFD3] bg-white text-[#632BFF] group-hover:-translate-y-0.5 group-hover:border-[#632BFF]/40"
+          }`}
+        >
+          <UploadCloudIcon className="h-6 w-6" />
         </div>
 
-        <p className="mt-4 text-sm font-medium text-slate-900">
-          Drag and drop your research paper here, or{" "}
-          <span className="text-indigo-600 underline underline-offset-2">
+        <p className="mt-4 font-display text-base font-semibold text-[#111118]">
+          Drop your research paper PDF here, or{" "}
+          <span className="text-[#632BFF] underline decoration-[#632BFF]/40 underline-offset-4">
             browse files
           </span>
         </p>
-        <p className="mt-1.5 text-xs text-slate-500">
-          PDF files only · Maximum size {MAX_FILE_SIZE_MB} MB · Temporary processing
+        <p className="mt-1.5 text-xs text-[#454354]">
+          Validated via binary PDF signature &amp; PyMuPDF · Up to{" "}
+          <span className="font-mono font-medium">{MAX_FILE_SIZE_MB} MB</span> ·
+          Temporary session processing
         </p>
       </div>
 
       {selectedFile && (
-        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-4 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] p-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#111118] font-mono text-xs font-semibold text-[#B8F230]">
                 PDF
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-900">
+                <p className="truncate text-sm font-semibold text-[#111118]">
                   {selectedFile.name}
                 </p>
-                <p className="text-xs text-slate-500">
-                  {formatFileSize(selectedFile.size)}
-                </p>
+                <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#757285]">
+                  <span>{formatFileSize(selectedFile.size)}</span>
+                  <span>·</span>
+                  <span>Ready for extraction</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               {!isUploading && (
-                <button
-                  type="button"
-                  onClick={onClearFile}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
-                >
+                <Button variant="secondary" size="sm" onClick={onClearFile}>
                   Remove
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={onUpload}
                 disabled={isUploading}
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isUploading ? "Processing..." : "Extract Text"}
-              </button>
+              </Button>
             </div>
           </div>
 
           {isUploading && (
             <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between text-xs text-slate-600">
-                <span>{stageLabel}</span>
-                <span className="font-medium tabular-nums">{uploadProgress}%</span>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="flex items-center gap-2 font-medium text-[#454354]">
+                  <Badge tone="sky">In Progress</Badge>
+                  {stageLabel}
+                </span>
+                <span className="font-mono font-semibold text-[#111118] tabular-nums">
+                  {uploadProgress}%
+                </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5DFD3]">
                 <div
-                  className="h-full rounded-full bg-indigo-600 transition-all duration-200"
+                  className="h-full rounded-full bg-gradient-to-r from-[#632BFF] to-[#0EA5E9] transition-all duration-200"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
